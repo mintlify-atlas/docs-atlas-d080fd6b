@@ -1,0 +1,113 @@
+{
+  "projectType": "frontend",
+  "projectName": "Simple Manager Mobile",
+  "projectDescription": "A mobile-first management app built with Expo and React Native following Clean Architecture principles",
+  "theme": "palm",
+  "primaryColor": "#0EA5E9",
+  "lightColor": "#E6F4FE",
+  "darkColor": "#0C4A6E",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "architecture/overview",
+              "architecture/clean-architecture",
+              "architecture/data-flow",
+              "architecture/folder-structure"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/records",
+              "concepts/data-model",
+              "concepts/validation",
+              "concepts/database"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/overview",
+              "components/themed-components",
+              "components/ui-components",
+              "components/context"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/dev-rules",
+              "development/best-practices",
+              "development/roadmap"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Services",
+            "pages": [
+              "api/services/record-service"
+            ]
+          },
+          {
+            "group": "Repositories",
+            "pages": [
+              "api/repositories/record-repository"
+            ]
+          },
+          {
+            "group": "Entities",
+            "pages": [
+              "api/entities/record",
+              "api/entities/appointment",
+              "api/entities/service"
+            ]
+          },
+          {
+            "group": "Hooks",
+            "pages": [
+              "api/hooks/use-records",
+              "api/hooks/use-theme"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Clean Architecture with clear separation of concerns",
+    "SQLite local database with soft delete support",
+    "Record management system for flexible entity handling",
+    "Cross-platform support (iOS, Android, Web)",
+    "Offline-first data persistence",
+    "Toast notification system"
+  ],
+  "publicApiSurface": [
+    "RecordService.create()",
+    "RecordService.list()",
+    "RecordService.delete()",
+    "RecordService.update()",
+    "RecordRepository.create()",
+    "RecordRepository.findAll()",
+    "RecordRepository.softDelete()",
+    "useRecords()",
+    "useColorScheme()",
+    "useThemeColor()"
+  ]
+}
