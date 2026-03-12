@@ -1,0 +1,228 @@
+---
+title: Installation
+description: Set up your development environment and install Simple Manager Mobile
+---
+
+# Installation Guide
+
+This guide will walk you through setting up Simple Manager Mobile on your local development environment.
+
+## Prerequisites
+
+Before you begin, ensure you have the following installed on your system:
+
+### Required Software
+
+<Steps>
+  <Step title="Node.js">
+    Install **Node.js 18 or higher**. We recommend using the LTS version.
+    
+    Check your Node.js version:
+    ```bash
+    node --version
+    ```
+    
+    Download from [nodejs.org](https://nodejs.org/) if needed.
+  </Step>
+
+  <Step title="Package Manager">
+    Simple Manager supports **npm**, **yarn**, or **pnpm**. Choose your preferred package manager.
+    
+    npm comes with Node.js. For alternatives:
+    - **Yarn**: `npm install -g yarn`
+    - **pnpm**: `npm install -g pnpm`
+  </Step>
+
+  <Step title="Expo CLI">
+    Install Expo CLI globally (optional but recommended):
+    ```bash
+    npm install -g expo-cli
+    ```
+    
+    <Note>
+      Expo CLI is optional as Expo SDK 54+ includes `npx expo` commands, but global installation provides a better development experience.
+    </Note>
+  </Step>
+</Steps>
+
+### Platform-Specific Requirements
+
+<Tip>
+  You only need to set up the platforms you plan to develop for. Start with one platform and add others later.
+</Tip>
+
+#### iOS Development (macOS only)
+
+- **macOS** Monterey or later
+- **Xcode** 14 or later (download from Mac App Store)
+- **iOS Simulator** (included with Xcode)
+- **CocoaPods**: `sudo gem install cocoapods`
+
+#### Android Development
+
+- **Android Studio** (includes Android SDK and emulator)
+- **Java Development Kit (JDK)** 11 or later
+- Configure `ANDROID_HOME` environment variable
+- Create an Android Virtual Device (AVD) in Android Studio
+
+#### Physical Device
+
+- Install **Expo Go** app from:
+  - [App Store](https://apps.apple.com/app/expo-go/id982107779) (iOS)
+  - [Google Play](https://play.google.com/store/apps/details?id=host.exp.exponent) (Android)
+
+## Installation Steps
+
+<Steps>
+  <Step title="Clone the Repository">
+    Clone the Simple Manager repository to your local machine:
+    
+    ```bash
+    git clone https://github.com/marcosfabricio3/simple-manager-mobile.git
+    cd simple-manager-mobile
+    ```
+  </Step>
+
+  <Step title="Install Dependencies">
+    Install all required dependencies using your preferred package manager:
+    
+    <CodeGroup>
+      ```bash npm
+      npm install
+      ```
+      
+      ```bash yarn
+      yarn install
+      ```
+      
+      ```bash pnpm
+      pnpm install
+      ```
+    </CodeGroup>
+    
+    This will install all dependencies including:
+    - Expo SDK (~54.0)
+    - React Native (0.81.5)
+    - expo-sqlite for database
+    - expo-router for navigation
+    - All other required packages
+  </Step>
+
+  <Step title="Verify Installation">
+    Verify that the installation was successful by checking the project structure:
+    
+    ```bash
+    ls -la
+    ```
+    
+    You should see directories like:
+    - `app/` - Expo Router pages
+    - `src/` - Application source code
+    - `components/` - Reusable components
+    - `assets/` - Images and static files
+  </Step>
+</Steps>
+
+## iOS Setup (macOS only)
+
+<Steps>
+  <Step title="Install CocoaPods Dependencies">
+    Navigate to the iOS directory and install pods:
+    
+    ```bash
+    cd ios
+    pod install
+    cd ..
+    ```
+    
+    <Note>
+      If you encounter issues, try `pod install --repo-update` to update the CocoaPods repository.
+    </Note>
+  </Step>
+
+  <Step title="Open iOS Simulator">
+    You can open the iOS Simulator before running the app:
+    
+    ```bash
+    open -a Simulator
+    ```
+  </Step>
+</Steps>
+
+## Android Setup
+
+<Steps>
+  <Step title="Configure Android SDK">
+    Ensure your `ANDROID_HOME` environment variable is set:
+    
+    <CodeGroup>
+      ```bash macOS/Linux
+      export ANDROID_HOME=$HOME/Library/Android/sdk
+      export PATH=$PATH:$ANDROID_HOME/emulator
+      export PATH=$PATH:$ANDROID_HOME/platform-tools
+      ```
+      
+      ```bash Windows
+      setx ANDROID_HOME "%LOCALAPPDATA%\Android\Sdk"
+      setx PATH "%PATH%;%ANDROID_HOME%\emulator;%ANDROID_HOME%\platform-tools"
+      ```
+    </CodeGroup>
+    
+    Add these to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.) to make them permanent.
+  </Step>
+
+  <Step title="Create Android Virtual Device">
+    Open Android Studio, go to **Device Manager**, and create a new AVD if you don't have one:
+    
+    1. Open Android Studio
+    2. Click **More Actions** > **Virtual Device Manager**
+    3. Click **Create Device**
+    4. Select a device (e.g., Pixel 5)
+    5. Download and select a system image (API 33 or higher recommended)
+    6. Finish the setup
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<Tip>
+  If you encounter issues during installation, try these common solutions:
+</Tip>
+
+### Clear Cache and Reinstall
+
+```bash
+rm -rf node_modules package-lock.json
+npm install
+```
+
+### Expo Cache Issues
+
+```bash
+npx expo start -c
+```
+
+The `-c` flag clears the Metro bundler cache.
+
+### iOS Pod Installation Issues
+
+```bash
+cd ios
+pod deintegrate
+pod install
+cd ..
+```
+
+### Port Already in Use
+
+If port 8081 is already in use:
+
+```bash
+npx expo start --port 8082
+```
+
+## Next Steps
+
+<Card title="Quick Start Guide" icon="rocket" href="/quickstart">
+  Now that installation is complete, follow the Quick Start guide to run your app and create your first record!
+</Card>

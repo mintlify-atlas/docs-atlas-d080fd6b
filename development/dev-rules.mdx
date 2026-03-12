@@ -1,0 +1,112 @@
+---
+title: Development Rules
+description: Essential development rules for Simple Manager Mobile
+---
+
+<Warning>
+  **Always follow these rules.** They ensure code quality and architectural consistency.
+</Warning>
+
+## Clean Architecture
+
+Simple Manager Mobile follows **Clean Architecture** principles strictly.
+
+### Layer Flow
+
+The flow must always follow this pattern:
+
+```
+Screen → Hook → Service → Repository → Database
+```
+
+<Warning>
+  **UI must never access database directly.** Always go through the proper layers.
+</Warning>
+
+### Layer Responsibilities
+
+#### Presentation Layer
+- **Screens**: UI components that display data and handle user interactions
+- **Hooks**: Custom React hooks that interface with services
+- **Components**: Reusable UI elements
+
+#### Application Layer
+- **Services**: Business logic and orchestration
+- **Validators**: Input validation and business rules
+
+<Warning>
+  **Validation must exist in the service layer**, not in the UI or repository.
+</Warning>
+
+#### Infrastructure Layer
+- **Repositories**: Database operations only
+- **Database**: Database setup and configuration
+
+<Warning>
+  **Repositories must only contain database logic.** No business logic should exist here.
+</Warning>
+
+#### Domain Layer
+- **Entities**: Core business objects and types
+
+## State Management
+
+<Warning>
+  **Do not introduce global state libraries.** Use React's built-in state management.
+</Warning>
+
+The project intentionally avoids Redux, Zustand, or similar libraries to keep the architecture simple.
+
+## Component Style
+
+<Warning>
+  **Prefer React hooks over classes.** All new components should be functional components.
+</Warning>
+
+## Architecture Example
+
+Here's how the layers work together for the Records feature:
+
+### Screen Layer
+```tsx
+// RecordsScreen.tsx
+const { records, create, update, remove } = useRecords();
+```
+
+### Hook Layer
+```typescript
+// useRecords.ts
+const service = useMemo(() => new RecordService(), []);
+const create = async (title: string, type: string) => {
+  await service.create(title, type);
+  await load();
+};
+```
+
+### Service Layer
+```typescript
+// RecordService.ts
+async create(title: string, type: string) {
+  // Business logic and validation
+  const record: Record = { /* ... */ };
+  await this.repository.create(record);
+  return record;
+}
+```
+
+### Repository Layer
+```typescript
+// RecordRepository.ts
+async create(record: Record) {
+  // Database operations only
+  await database.runAsync(/* SQL */);
+}
+```
+
+## Key Takeaways
+
+1. **Respect layer boundaries** - Each layer has a specific responsibility
+2. **No shortcuts** - Always follow the full flow from screen to database
+3. **Keep it simple** - No unnecessary state management libraries
+4. **Validate early** - Validation belongs in the service layer
+5. **Pure repositories** - Database logic only, no business rules

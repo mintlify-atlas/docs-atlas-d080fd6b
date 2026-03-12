@@ -1,0 +1,608 @@
+---
+title: Folder Structure
+description: Complete guide to Simple Manager Mobile's project organization
+---
+
+## Project Root Structure
+
+```
+simple-manager-mobile/
+├── app/                    # Expo Router screens and navigation
+├── assets/                 # Static assets (images, fonts)
+├── components/             # Shared React components
+├── constants/              # App-wide constants
+├── hooks/                  # Shared React hooks
+├── scripts/                # Build and utility scripts
+├── src/                    # Main application code (Clean Architecture)
+│   ├── application/        # Business logic layer
+│   ├── domain/             # Core entities and types
+│   ├── infraestructure/    # Data persistence and external services
+│   └── presentation/       # UI-specific code
+├── docs/                   # Internal documentation
+├── app.json                # Expo configuration
+├── package.json            # Dependencies
+└── tsconfig.json           # TypeScript configuration
+```
+
+## Core Directories
+
+### `/app` - Expo Router
+
+<Card title="File-based Routing" icon="route">
+  Expo Router uses file system for navigation
+</Card>
+
+```
+app/
+├── (tabs)/                 # Tab navigation group
+│   ├── _layout.tsx         # Tab layout configuration
+│   ├── index.tsx           # Home tab
+│   └── explore.tsx         # Explore tab
+├── _layout.tsx             # Root layout
+└── modal.tsx               # Modal screen
+```
+
+<Info>
+Files in `app/` automatically become routes. Learn more about [Expo Router](https://docs.expo.dev/router/introduction/).
+</Info>
+
+### `/src` - Clean Architecture
+
+The `src/` directory contains the application's core logic organized by architectural layers.
+
+## Domain Layer
+
+<Card title="Location" icon="folder">
+  `src/domain/`
+</Card>
+
+**Pure business logic** with zero external dependencies.
+
+```
+src/domain/
+└── entities/
+    ├── Record.ts           # Main entity interface
+    ├── Appointment.ts      # Appointment entity
+    ├── Service.ts          # Service entity
+    └── AppointmentService.ts  # Appointment-Service relation
+```
+
+### Example Files
+
+<CodeGroup>
+```typescript src/domain/entities/Record.ts
+export interface Record {
+  id: string;
+  title: string;
+  subtitle?: string;
+  metadata?: string;
+  type: string;
+  userId?: string;
+  createdAt: string;
+  updatedAt: string;
+  isDeleted: boolean;
+}
+```
+
+```typescript src/domain/entities/Appointment.ts
+export interface Appointment {
+  id: string;
+  patientId: string;
+  date: string;
+  durationMinutes: number;
+  status: 'scheduled' | 'completed' | 'cancelled';
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+  isDeleted: boolean;
+}
+```
+</CodeGroup>
+
+<Note>
+Domain entities are plain TypeScript interfaces - no classes, no framework dependencies.
+</Note>
+
+## Application Layer
+
+<Card title="Location" icon="folder">
+  `src/application/`
+</Card>
+
+**Business logic orchestration** and use cases.
+
+```
+src/application/
+├── services/
+│   └── RecordService.ts    # Record business logic
+├── validators/
+│   └── recordValidator.ts  # Validation rules
+└── errors/
+    └── getErrorMessage.ts  # Error handling utilities
+```
+
+### Services
+
+Services contain business logic and coordinate between repositories and UI.
+
+<CodeGroup>
+```typescript src/application/services/RecordService.ts
+import { Record } from '@/src/domain/entities/Record';
+import { RecordRepository } from '@/src/infraestructure/repositories/RecordRepository';
+import * as Crypto from 'expo-crypto';
+
+export class RecordService {
+  private repository = new RecordRepository();
+
+  async create(title: string, type: string): Promise<Record> {
+    const now = new Date().toISOString();
+    
+    const record: Record = {
+      id: Crypto.randomUUID(),
+      title,
+      type,
+      createdAt: now,
+      updatedAt: now,
+      isDeleted: false,
+    };
+
+    await this.repository.create(record);
+    return record;
+  }
+
+  async list(): Promise<Record[]> {
+    return await this.repository.findAll();
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.repository.softDelete(id);
+  }
+
+  async update(record: Record): Promise<void> {
+    record.updatedAt = new Date().toISOString();
+    await this.repository.update(record);
+  }
+
+  async existsByTitle(title: string): Promise<boolean> {
+    const records = await this.repository.findAll();
+    return records.some(r => r.title.toLowerCase() === title.toLowerCase());
+  }
+}
+```
+</CodeGroup>
+
+### Validators
+
+<CodeGroup>
+```typescript src/application/validators/recordValidator.ts
+import { Record } from '@/src/domain/entities/Record';
+
+export function validateRecord(record: Partial<Record>): string[] {
+  const errors: string[] = [];
+
+  if (!record.title || record.title.trim().length === 0) {
+    errors.push('Title is required');
+  }
+
+  if (record.title && record.title.length > 200) {
+    errors.push('Title must be 200 characters or less');
+  }
+
+  if (!record.type) {
+    errors.push('Type is required');
+  }
+
+  return errors;
+}
+```
+</CodeGroup>
+
+### Error Handling
+
+<CodeGroup>
+```typescript src/application/errors/getErrorMessage.ts
+export function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  
+  if (typeof error === 'string') {
+    return error;
+  }
+  
+  return 'An unknown error occurred';
+}
+```
+</CodeGroup>
+
+## Infrastructure Layer
+
+<Card title="Location" icon="folder">
+  `src/infraestructure/`
+</Card>
+
+**External dependencies** - database, file system, APIs.
+
+```
+src/infraestructure/
+├── database/
+│   ├── database.ts         # SQLite connection
+│   └── initDatabase.ts     # Database schema initialization
+└── repositories/
+    └── RecordRepository.ts # Data access layer
+```
+
+### Database
+
+<CodeGroup>
+```typescript src/infraestructure/database/database.ts
+import * as SQLite from "expo-sqlite";
+
+export const db = SQLite.openDatabaseSync("simple_manager.db");
+```
+
+```typescript src/infraestructure/database/initDatabase.ts
+import { db } from "./database";
+
+export function initDatabase() {
+  db.execSync(`
+    PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS records (
+      id TEXT PRIMARY KEY NOT NULL,
+      title TEXT NOT NULL,
+      subtitle TEXT,
+      metadata TEXT,
+      type TEXT NOT NULL,
+      userId TEXT,
+      createdAt TEXT NOT NULL,
+      updatedAt TEXT NOT NULL,
+      isDeleted INTEGER NOT NULL
+    );
+  `);
+}
+```
+</CodeGroup>
+
+### Repositories
+
+Repositories abstract database operations.
+
+<CodeGroup>
+```typescript src/infraestructure/repositories/RecordRepository.ts
+import { Record } from '../../domain/entities/Record';
+import { db } from '../database/database';
+
+export class RecordRepository {
+  async create(record: Record): Promise<void> {
+    await db.runAsync(
+      `INSERT INTO records (
+        id, title, subtitle, metadata, type, userId,
+        createdAt, updatedAt, isDeleted
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        record.id,
+        record.title,
+        record.subtitle ?? null,
+        record.metadata ?? null,
+        record.type,
+        record.userId ?? null,
+        record.createdAt,
+        record.updatedAt,
+        record.isDeleted ? 1 : 0,
+      ]
+    );
+  }
+
+  async findAll(): Promise<Record[]> {
+    const rows = await db.getAllAsync<any>(
+      `SELECT * FROM records WHERE isDeleted = 0`
+    );
+    
+    return rows.map((r) => ({
+      ...r,
+      isDeleted: Boolean(r.isDeleted),
+    }));
+  }
+
+  async softDelete(id: string): Promise<void> {
+    await db.runAsync(
+      `UPDATE records SET isDeleted = 1 WHERE id = ?`,
+      [id]
+    );
+  }
+
+  async update(record: Record): Promise<void> {
+    await db.runAsync(
+      `UPDATE records SET
+        title = ?,
+        subtitle = ?,
+        metadata = ?,
+        type = ?,
+        userId = ?,
+        updatedAt = ?
+      WHERE id = ?`,
+      [
+        record.title,
+        record.subtitle ?? null,
+        record.metadata ?? null,
+        record.type,
+        record.userId ?? null,
+        record.updatedAt,
+        record.id,
+      ]
+    );
+  }
+}
+```
+</CodeGroup>
+
+<Warning>
+Always use repositories for database access. Never call `db` directly from services or UI.
+</Warning>
+
+## Presentation Layer
+
+<Card title="Location" icon="folder">
+  `src/presentation/`
+</Card>
+
+**UI-specific code** - screens, components, and hooks.
+
+```
+src/presentation/
+├── screens/
+│   └── RecordsScreen.tsx   # Full screen components
+├── components/
+│   └── RecordCard.tsx      # UI components
+└── hooks/
+    └── useRecords.ts       # Custom hooks for data
+```
+
+### Custom Hooks
+
+Hooks bridge the UI and application layers.
+
+<CodeGroup>
+```typescript src/presentation/hooks/useRecords.ts
+import { RecordService } from '@/src/application/services/RecordService';
+import { Record } from '@/src/domain/entities/Record';
+import { useEffect, useMemo, useState } from 'react';
+
+export function useRecords() {
+  const service = useMemo(() => new RecordService(), []);
+  const [records, setRecords] = useState<Record[]>([]);
+
+  const load = async () => {
+    const data = await service.list();
+    setRecords(data);
+  };
+
+  const create = async (title: string, type: string) => {
+    await service.create(title, type);
+    await load();
+  };
+
+  const update = async (record: Record) => {
+    await service.update(record);
+    await load();
+  };
+
+  const remove = async (id: string) => {
+    await service.delete(id);
+    await load();
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  return { records, load, create, update, remove };
+}
+```
+</CodeGroup>
+
+### Components
+
+<CodeGroup>
+```tsx src/presentation/components/RecordCard.tsx
+import { Record } from '@/src/domain/entities/Record';
+import { View, Text, StyleSheet } from 'react-native';
+
+interface RecordCardProps {
+  record: Record;
+  onPress?: () => void;
+}
+
+export function RecordCard({ record, onPress }: RecordCardProps) {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.title}>{record.title}</Text>
+      {record.subtitle && (
+        <Text style={styles.subtitle}>{record.subtitle}</Text>
+      )}
+      <Text style={styles.type}>{record.type}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { padding: 16, backgroundColor: '#fff', borderRadius: 8 },
+  title: { fontSize: 18, fontWeight: 'bold' },
+  subtitle: { fontSize: 14, color: '#666', marginTop: 4 },
+  type: { fontSize: 12, color: '#999', marginTop: 8 },
+});
+```
+</CodeGroup>
+
+## Shared Directories
+
+### `/components` - Shared UI Components
+
+```
+components/
+├── ui/                     # Reusable UI elements
+│   ├── Button.tsx
+│   ├── Input.tsx
+│   └── Card.tsx
+├── context/                # React Context providers
+├── themed-text.tsx         # Themed text component
+└── themed-view.tsx         # Themed view component
+```
+
+### `/hooks` - Shared Hooks
+
+```
+hooks/
+├── use-color-scheme.ts     # Theme detection
+├── use-theme-color.ts      # Theme colors
+└── use-records.ts          # Data hooks
+```
+
+### `/constants`
+
+```
+constants/
+└── Colors.ts               # Color palette
+```
+
+## Configuration Files
+
+### `app.json`
+
+Expo configuration:
+
+<CodeGroup>
+```json app.json
+{
+  "expo": {
+    "name": "Simple Manager",
+    "slug": "simple-manager",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": ["ios", "android", "web"],
+    "splash": {
+      "image": "./assets/splash.png"
+    }
+  }
+}
+```
+</CodeGroup>
+
+### `tsconfig.json`
+
+TypeScript configuration:
+
+<CodeGroup>
+```json tsconfig.json
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": ["./*"]
+    }
+  }
+}
+```
+</CodeGroup>
+
+### `package.json`
+
+Key dependencies:
+
+<CodeGroup>
+```json package.json (excerpt)
+{
+  "dependencies": {
+    "expo": "~54.0.33",
+    "expo-router": "~6.0.23",
+    "expo-sqlite": "^16.0.10",
+    "expo-crypto": "~15.0.8",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "zustand": "^5.0.11"
+  }
+}
+```
+</CodeGroup>
+
+## Import Aliases
+
+The project uses `@/` as an import alias for the root directory:
+
+<CodeGroup>
+```typescript Import Examples
+// Domain entities
+import { Record } from '@/src/domain/entities/Record';
+
+// Services
+import { RecordService } from '@/src/application/services/RecordService';
+
+// Repositories
+import { RecordRepository } from '@/src/infraestructure/repositories/RecordRepository';
+
+// Hooks
+import { useRecords } from '@/src/presentation/hooks/useRecords';
+
+// Components
+import { RecordCard } from '@/src/presentation/components/RecordCard';
+```
+</CodeGroup>
+
+<Tip>
+Using aliases makes imports cleaner and easier to refactor.
+</Tip>
+
+## File Naming Conventions
+
+<AccordionGroup>
+  <Accordion title="TypeScript Files">
+    - **PascalCase** for components and classes: `RecordService.ts`, `RecordCard.tsx`
+    - **camelCase** for utilities and hooks: `useRecords.ts`, `getErrorMessage.ts`
+  </Accordion>
+
+  <Accordion title="Component Files">
+    - Use `.tsx` extension for React components
+    - Use `.ts` for non-React TypeScript files
+  </Accordion>
+
+  <Accordion title="Test Files">
+    - Co-locate tests: `RecordService.test.ts`
+    - Use `.test.ts` or `.spec.ts` extension
+  </Accordion>
+</AccordionGroup>
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="One Entity Per File" icon="file">
+    Each entity, service, or component gets its own file
+  </Card>
+  <Card title="Index Exports" icon="file-export">
+    Use `index.ts` to re-export from directories
+  </Card>
+  <Card title="Colocate Tests" icon="vial">
+    Keep test files next to the code they test
+  </Card>
+  <Card title="Shared Code" icon="share-nodes">
+    Put reusable code in shared directories
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Clean Architecture" icon="layer-group" href="/architecture/clean-architecture">
+    Learn about the architectural layers
+  </Card>
+  <Card title="Data Flow" icon="arrows-spin" href="/architecture/data-flow">
+    Understand how data moves through the system
+  </Card>
+  <Card title="Development Guide" icon="hammer" href="/development">
+    Start building features
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference">
+    Explore the API documentation
+  </Card>
+</CardGroup>

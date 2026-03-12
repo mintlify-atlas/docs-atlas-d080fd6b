@@ -1,80 +1,340 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Get Simple Manager running in under 5 minutes and create your first record
 ---
 
-## Get started in three steps
+# Quick Start Guide
 
-Get your documentation site running locally and make your first customization.
-
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+Get Simple Manager up and running on your device in under 5 minutes. This guide will walk you through starting the development server, running the app, and creating your first record.
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Make sure you've completed the [Installation](/installation) steps before proceeding.
 </Note>
+
+## Start the Development Server
+
+<Steps>
+  <Step title="Navigate to Project Directory">
+    Open your terminal and navigate to the project directory:
+    
+    ```bash
+    cd simple-manager-mobile
+    ```
+  </Step>
+
+  <Step title="Start Expo Development Server">
+    Start the Expo development server:
+    
+    ```bash
+    npm start
+    ```
+    
+    Or use the Expo CLI directly:
+    
+    ```bash
+    npx expo start
+    ```
+    
+    This will start Metro bundler and display a QR code in your terminal.
+  </Step>
+
+  <Step title="Choose Your Platform">
+    You'll see several options in the terminal:
+    
+    - Press `i` for iOS Simulator (macOS only)
+    - Press `a` for Android Emulator
+    - Press `w` for Web
+    - Scan QR code with Expo Go app on your physical device
+  </Step>
+</Steps>
+
+## Run on Different Platforms
+
+<Tip>
+  You can also use platform-specific commands to launch directly without the interactive menu.
+</Tip>
+
+### iOS (macOS only)
+
+<CodeGroup>
+  ```bash npm
+  npm run ios
+  ```
+  
+  ```bash Expo CLI
+  npx expo start --ios
+  ```
+  
+  ```bash Direct
+  expo start --ios
+  ```
+</CodeGroup>
+
+This will:
+1. Start the Metro bundler
+2. Open iOS Simulator
+3. Build and install the app
+4. Launch Simple Manager
+
+### Android
+
+<CodeGroup>
+  ```bash npm
+  npm run android
+  ```
+  
+  ```bash Expo CLI
+  npx expo start --android
+  ```
+  
+  ```bash Direct
+  expo start --android
+  ```
+</CodeGroup>
+
+Make sure you have an Android emulator running or a physical device connected via USB with USB debugging enabled.
+
+### Web
+
+<CodeGroup>
+  ```bash npm
+  npm run web
+  ```
+  
+  ```bash Expo CLI
+  npx expo start --web
+  ```
+</CodeGroup>
+
+This will open the app in your default web browser at `http://localhost:8081`.
+
+### Physical Device with Expo Go
+
+<Steps>
+  <Step title="Install Expo Go">
+    Download Expo Go from:
+    - [App Store](https://apps.apple.com/app/expo-go/id982107779) (iOS)
+    - [Google Play](https://play.google.com/store/apps/details?id=host.exp.exponent) (Android)
+  </Step>
+
+  <Step title="Connect to Same Network">
+    Ensure your development machine and mobile device are on the same Wi-Fi network.
+  </Step>
+
+  <Step title="Scan QR Code">
+    - **iOS**: Open Camera app and scan the QR code from terminal
+    - **Android**: Open Expo Go app and scan the QR code
+  </Step>
+</Steps>
+
+## Create Your First Record
+
+Now that the app is running, let's create your first record!
+
+<Steps>
+  <Step title="Open the App">
+    You should see the Simple Manager home screen with the title "Simple Manager" and two input fields: **Title** and **Type**.
+    
+    <Note>
+      The database is automatically initialized when you first launch the app using expo-sqlite.
+    </Note>
+  </Step>
+
+  <Step title="Enter Record Details">
+    Fill in the form:
+    - **Title**: Enter a name for your record (e.g., "John Doe", "Morning Meeting")
+    - **Type**: Enter a category (e.g., "client", "task", "appointment")
+    
+    <Tip>
+      Titles must be unique and cannot exceed 50 characters. The app will validate this automatically.
+    </Tip>
+  </Step>
+
+  <Step title="Save the Record">
+    Tap the **"Guardar"** (Save) button. You'll see:
+    - A success toast notification
+    - Your new record appears in the list below
+    - The form clears automatically
+  </Step>
+
+  <Step title="Manage Your Record">
+    Each record card displays:
+    - Title and type
+    - Created/updated timestamps
+    - Edit and Delete buttons
+    
+    Try editing or deleting your record to explore the full functionality!
+  </Step>
+</Steps>
+
+## Understanding the Code
+
+Here's what happens when you create a record:
+
+### Using the useRecords Hook
+
+```tsx Component Usage
+import { useRecords } from "@/src/presentation/hooks/useRecords";
+
+function MyComponent() {
+  const { records, create, update, remove } = useRecords();
+  
+  // Create a new record
+  const handleCreate = async () => {
+    try {
+      await create("New Client", "client");
+      // Record is automatically added to the list
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  
+  return (
+    // Your UI here
+  );
+}
+```
+
+### Record Creation Flow
+
+The data flows through the clean architecture layers:
+
+```typescript RecordService.create()
+import * as Crypto from 'expo-crypto';
+
+async create(title: string, type: string) {
+  const now = new Date().toISOString();
+  
+  const record: Record = {
+    id: Crypto.randomUUID(),      // Generate unique ID
+    title,
+    type,
+    createdAt: now,
+    updatedAt: now,
+    isDeleted: false,             // Soft delete flag
+  }
+  
+  await this.repository.create(record);
+  return record;
+}
+```
+
+<Note>
+  Records are stored in a local SQLite database using expo-sqlite. All operations are offline-first - no internet connection required!
+</Note>
+
+### Record Interface
+
+Every record follows this TypeScript interface:
+
+```typescript Record Entity
+export interface Record {
+    id: string;              // UUID from expo-crypto
+    title: string;           // Required, max 50 chars
+    subtitle?: string;       // Optional
+    metadata?: string;       // Flexible JSON storage
+    type: string;           // Category/classification
+    userId?: string;        // For multi-user support
+    createdAt: string;      // ISO timestamp
+    updatedAt: string;      // ISO timestamp
+    isDeleted: boolean;     // Soft delete flag
+}
+```
+
+## Common Development Commands
+
+Here are some useful commands for development:
+
+### Clear Cache and Restart
+
+```bash
+npx expo start -c
+```
+
+Use this when you encounter unexpected behavior or after installing new dependencies.
+
+### Run Linter
+
+```bash
+npm run lint
+```
+
+Check your code for style and potential issues.
+
+### Reset Project
+
+```bash
+npm run reset-project
+```
+
+This runs the reset script to clean up and reinitialize the project.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture" icon="sitemap">
+    Learn about the Clean Architecture structure and how the layers interact
+  </Card>
+  
+  <Card title="Data Model" icon="database">
+    Explore the Record entity, database schema, and validation rules
+  </Card>
+  
+  <Card title="Customization" icon="palette">
+    Customize the UI, add new record types, and extend functionality
+  </Card>
+  
+  <Card title="API Integration" icon="plug">
+    Learn how to migrate from SQLite to a backend API
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+### App Won't Start
+
+<Steps>
+  <Step title="Clear Metro Cache">
+    ```bash
+    npx expo start -c
+    ```
+  </Step>
+  
+  <Step title="Reinstall Dependencies">
+    ```bash
+    rm -rf node_modules
+    npm install
+    ```
+  </Step>
+  
+  <Step title="Check Expo Version">
+    Ensure you're using Expo SDK ~54.0:
+    ```bash
+    npx expo --version
+    ```
+  </Step>
+</Steps>
+
+### Database Issues
+
+If you're having database-related issues:
+
+- The database is automatically created on first launch
+- Database file location: Device's local storage (managed by expo-sqlite)
+- To reset: Uninstall the app and reinstall
+
+### Validation Errors
+
+<Tip>
+  Common validation rules:
+  - Title is required and cannot be empty
+  - Title cannot exceed 50 characters
+  - Title must be unique (case-insensitive)
+  - Type is required
+</Tip>
+
+---
+
+<Card title="Need Help?" icon="question">
+  If you encounter issues not covered here, check the project's GitHub issues or create a new one with details about your problem.
+</Card>

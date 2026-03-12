@@ -1,0 +1,107 @@
+---
+title: "Record"
+description: "Record entity represents a general-purpose data record in Simple Manager Mobile"
+---
+
+## Overview
+
+The `Record` entity is a flexible data structure used to store various types of information within Simple Manager Mobile. Records support metadata, soft deletion, and user association.
+
+## Interface Definition
+
+```typescript
+export interface Record {
+    id: string;
+    title: string;
+    subtitle?: string;
+    metadata?: string;
+    type: string;
+    userId?: string;
+    createdAt: string;
+    updatedAt: string;
+    isDeleted: boolean;
+}
+```
+
+## Properties
+
+<ParamField path="id" type="string" required>
+  Unique identifier for the record
+</ParamField>
+
+<ParamField path="title" type="string" required>
+  Main title or name of the record
+</ParamField>
+
+<ParamField path="subtitle" type="string">
+  Optional secondary title or description for additional context
+</ParamField>
+
+<ParamField path="metadata" type="string">
+  Optional JSON string or additional metadata associated with the record
+</ParamField>
+
+<ParamField path="type" type="string" required>
+  Category or type classification of the record
+</ParamField>
+
+<ParamField path="userId" type="string">
+  Optional identifier of the user who owns or created this record
+</ParamField>
+
+<ParamField path="createdAt" type="string" required>
+  ISO 8601 timestamp indicating when the record was created
+</ParamField>
+
+<ParamField path="updatedAt" type="string" required>
+  ISO 8601 timestamp indicating when the record was last updated
+</ParamField>
+
+<ParamField path="isDeleted" type="boolean" required>
+  Soft deletion flag. When `true`, the record is marked as deleted but not removed from the database
+</ParamField>
+
+## Usage Example
+
+```typescript
+import { Record } from '@/domain/entities/Record';
+
+const record: Record = {
+  id: 'rec_123456',
+  title: 'Patient Medical History',
+  subtitle: 'Annual checkup notes',
+  metadata: JSON.stringify({ category: 'medical', priority: 'high' }),
+  type: 'medical_record',
+  userId: 'user_789',
+  createdAt: '2024-03-12T10:30:00Z',
+  updatedAt: '2024-03-12T10:30:00Z',
+  isDeleted: false
+};
+```
+
+## Common Operations
+
+### Creating a New Record
+
+```typescript
+const newRecord: Omit<Record, 'id' | 'createdAt' | 'updatedAt'> = {
+  title: 'New Record',
+  type: 'general',
+  isDeleted: false
+};
+```
+
+### Soft Deleting a Record
+
+```typescript
+const deletedRecord: Record = {
+  ...existingRecord,
+  isDeleted: true,
+  updatedAt: new Date().toISOString()
+};
+```
+
+## Related Entities
+
+- [Appointment](/api/entities/appointment)
+- [Service](/api/entities/service)
